@@ -25,18 +25,62 @@ enum Light { Red, Yellow, Green }
 //                        ^^^^^ variable.other.enummember.paykan
 //                              ^ punctuation.section.braces.end.paykan
 
-class Point3<T> : shapes::Point {
-// <----- storage.type.class.paykan
-//    ^^^^^^ entity.name.type.class.paykan
-//           ^ entity.name.type.paykan
-//                ^^^^^^ entity.name.namespace.paykan
-//                        ^^^^^ entity.name.type.paykan
+enum Shape<T> is Showable { Circle(r: float), Pair(a: T, b: int ! E), Dot, }
+// <---- storage.type.enum.paykan
+//   ^^^^^ entity.name.type.enum.paykan
+//        ^ punctuation.definition.typeparameters.begin.paykan
+//         ^ entity.name.type.paykan
+//          ^ punctuation.definition.typeparameters.end.paykan
+//            ^^ storage.modifier.implements.paykan
+//               ^^^^^^^^ support.type.trait.builtin.paykan
+//                          ^^^^^^ variable.other.enummember.paykan
+//                                 ^ variable.other.paykan
+//                                    ^^^^^ support.type.primitive.paykan
+//                                            ^^^^ variable.other.enummember.paykan
+//                                                    ^ entity.name.type.paykan
+//                                                              ^ keyword.operator.type.result.paykan
+//                                                                ^ entity.name.type.paykan
+//                                                                    ^^^ variable.other.enummember.paykan
+
+errors ParseErrors = BadNumber | io::Missing;
+// <------ storage.type.errors.paykan
+//     ^^^^^^^^^^^ entity.name.type.errors.paykan
+//                 ^ keyword.operator.assignment.paykan
+//                   ^^^^^^^^^ entity.name.type.paykan
+//                             ^ keyword.operator.type.paykan
+//                               ^^ entity.name.namespace.paykan
+//                                   ^^^^^^^ entity.name.type.paykan
+//                                          ^ punctuation.terminator.statement.paykan
+
+final class Point3<T is Showable & Into<int>> extn shapes::Point is Named {
+// <----- storage.modifier.paykan
+//    ^^^^^ storage.type.class.paykan
+//          ^^^^^^ entity.name.type.class.paykan
+//                ^ punctuation.definition.typeparameters.begin.paykan
+//                 ^ entity.name.type.paykan
+//                   ^^ storage.modifier.implements.paykan
+//                      ^^^^^^^^ support.type.trait.builtin.paykan
+//                               ^ keyword.operator.type.paykan
+//                                 ^^^^ entity.name.type.paykan
+//                                      ^^^ support.type.primitive.paykan
+//                                         ^ punctuation.definition.typeparameters.end.paykan
+//                                          ^ punctuation.definition.typeparameters.end.paykan
+//                                            ^^^^ storage.modifier.extends.paykan
+//                                                 ^^^^^^ entity.name.namespace.paykan
+//                                                         ^^^^^ entity.other.inherited-class.paykan
+//                                                               ^^ storage.modifier.implements.paykan
+//                                                                  ^^^^^ entity.name.type.paykan
 
   z: float?;
 //^ variable.other.paykan
 // ^ punctuation.separator.colon.paykan
 //   ^^^^^ support.type.primitive.paykan
 //        ^ keyword.operator.optional.paykan
+
+  parent: weak mutable Node?;
+//        ^^^^ storage.modifier.paykan
+//             ^^^^^^^ storage.modifier.paykan
+//                     ^^^^ entity.name.type.paykan
 
   fn __init__(z: float) { __super__(0, 0); self.z = z; }
 //^^ storage.type.function.paykan
@@ -53,9 +97,98 @@ class Point3<T> : shapes::Point {
 //                           ^^^^^^ keyword.control.flow.paykan
 //                                   ^ constant.numeric.integer.paykan
 
-fn main(args: Str[]) -> int {
+  async shared view fn first<U is Cloneable>(xs: view U[]) -> U ! Empty | Gone => xs[0];
+//^^^^^ storage.modifier.paykan
+//      ^^^^^^ storage.modifier.paykan
+//             ^^^^ storage.modifier.paykan
+//                  ^^ storage.type.function.paykan
+//                     ^^^^^ entity.name.function.paykan
+//                          ^ punctuation.definition.typeparameters.begin.paykan
+//                             ^^ storage.modifier.implements.paykan
+//                                ^^^^^^^^^ support.type.trait.builtin.paykan
+//                                         ^ punctuation.definition.typeparameters.end.paykan
+//                                               ^^^^ storage.modifier.paykan
+//                                                              ^ keyword.operator.type.result.paykan
+//                                                                ^^^^^ entity.name.type.paykan
+//                                                                      ^ keyword.operator.type.paykan
+//                                                                        ^^^^ entity.name.type.paykan
+//                                                                             ^^ keyword.operator.arrow.fat.paykan
+}
+
+class Leaf extn Point3;
+// <----- storage.type.class.paykan
+//    ^^^^ entity.name.type.class.paykan
+//         ^^^^ storage.modifier.extends.paykan
+//              ^^^^^^ entity.other.inherited-class.paykan
+//                    ^ punctuation.terminator.statement.paykan
+
+struct Pair<T is Showable & Hashable> is Cloneable { a: T; b: i32; }
+// <------ storage.type.struct.paykan
+//     ^^^^ entity.name.type.struct.paykan
+//          ^ entity.name.type.paykan
+//            ^^ storage.modifier.implements.paykan
+//               ^^^^^^^^ support.type.trait.builtin.paykan
+//                        ^ keyword.operator.type.paykan
+//                          ^^^^^^^^ support.type.trait.builtin.paykan
+//                                    ^^ storage.modifier.implements.paykan
+//                                       ^^^^^^^^^ support.type.trait.builtin.paykan
+//                                                            ^^^ support.type.primitive.paykan
+
+trait Same { view fn same(other: view Self) -> bool; }
+// <----- storage.type.trait.paykan
+//    ^^^^ entity.name.type.trait.paykan
+//           ^^^^ storage.modifier.paykan
+//                ^^ storage.type.function.paykan
+//                   ^^^^ entity.name.function.paykan
+//                               ^^^^ storage.modifier.paykan
+//                                    ^^^^ variable.language.self-type.paykan
+
+trait Tag;
+// <----- storage.type.trait.paykan
+//    ^^^ entity.name.type.trait.paykan
+
+impl Same for Pair<T> {
+// <---- storage.type.impl.paykan
+//   ^^^^ entity.name.type.paykan
+//        ^^^ keyword.other.for.paykan
+//            ^^^^ entity.name.type.paykan
+//                ^ punctuation.definition.typeparameters.begin.paykan
+//                    ^ punctuation.section.braces.begin.paykan
+  static async fn make<V>(n: inout unsigned) -> Pair<V> { let k = n; }
+//^^^^^^ storage.modifier.paykan
+//       ^^^^^ storage.modifier.paykan
+//                ^^^^ entity.name.function.paykan
+//                           ^^^^^ storage.modifier.paykan
+//                                 ^^^^^^^^ support.type.primitive.paykan
+//                                                        ^^^ storage.type.let.paykan
+}
+
+impl !Sendable for Handle;
+// <---- storage.type.impl.paykan
+//   ^ keyword.operator.negation.paykan
+//    ^^^^^^^^ support.type.trait.builtin.paykan
+//             ^^^ keyword.other.for.paykan
+//                 ^^^^^^ entity.name.type.paykan
+
+impl Cloneable for Box<T is Cloneable>;
+// <---- storage.type.impl.paykan
+//   ^^^^^^^^^ support.type.trait.builtin.paykan
+//                 ^^^ entity.name.type.paykan
+//                       ^^ storage.modifier.implements.paykan
+
+native fn __panic(message: view Str) = "Paykan_panic_message";
+// <------ storage.modifier.paykan
+//     ^^ storage.type.function.paykan
+//        ^^^^^^^ entity.name.function.paykan
+//                                     ^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.paykan
+
+fn main(args: view Str[]) -> int ! err::Status {
 // ^^^^ entity.name.function.paykan
 //      ^^^^ variable.other.paykan
+//                               ^ keyword.operator.type.result.paykan
+//                                 ^^^ entity.name.namespace.paykan
+//                                      ^^^^^^ entity.name.type.paykan
+//                                             ^ punctuation.section.braces.begin.paykan
 
   x = 3.25e-2 + 1. - 2e10 * 7 % 4 / 1;
 //  ^ keyword.operator.assignment.paykan
@@ -65,9 +198,27 @@ fn main(args: Str[]) -> int {
 //                          ^ constant.numeric.integer.paykan
 //                            ^ keyword.operator.arithmetic.paykan
 
-  t = ((1, 2), "x"); y = t.0.1;
+  h = 0xFFFF_0000 | 0b1010 ^ ~0x0F & mask;
+//    ^^^^^^^^^^^ constant.numeric.integer.hexadecimal.paykan
+//                ^ keyword.operator.bitwise.paykan
+//                  ^^^^^^ constant.numeric.integer.binary.paykan
+//                         ^ keyword.operator.bitwise.paykan
+//                           ^ keyword.operator.bitwise.paykan
+//                            ^^^^ constant.numeric.integer.hexadecimal.paykan
+//                                 ^ keyword.operator.bitwise.paykan
+
+  bad = 0XFF + 0o17 + 1_000 + 255u8;
+//      ^^^^ invalid.illegal.numeric.paykan
+//             ^^^^ invalid.illegal.numeric.paykan
+//                    ^^^^^ invalid.illegal.numeric.separator.paykan
+//                            ^^^^^ invalid.illegal.numeric.suffix.paykan
+
+  t = ((1, 2), "x"); y = t.0.1; r = 0..10;
 //                         ^ constant.numeric.integer.tuple-index.paykan
 //                           ^ constant.numeric.integer.tuple-index.paykan
+//                                  ^ constant.numeric.integer.paykan
+//                                   ^^ keyword.operator.range.paykan
+//                                     ^^ constant.numeric.integer.paykan
 
   s = "tab\there \"q\" \q"; c = '\n'; d = 'a';
 //    ^ string.quoted.double.paykan punctuation.definition.string.begin.paykan
@@ -76,49 +227,138 @@ fn main(args: Str[]) -> int {
 //                     ^^ string.quoted.double.paykan
 //                              ^ string.quoted.single.paykan punctuation.definition.string.begin.paykan
 //                               ^^ string.quoted.single.paykan constant.character.escape.paykan
-//                                         ^^ string.quoted.single.paykan
+//                                        ^^^ string.quoted.single.paykan
 
-  if a <= b && !done then x else y;
+  if a <= b and not done { x += 1; } elif a != b or c { x <<= 2; } else { x >>= 1; }
 //^^ keyword.control.conditional.paykan
 //     ^^ keyword.operator.comparison.paykan
-//          ^^ keyword.operator.logical.paykan
-//             ^ keyword.operator.logical.paykan
-//                   ^^^^ keyword.control.conditional.paykan
-//                          ^^^^ keyword.control.conditional.paykan
+//          ^^^ keyword.operator.expression.logical.paykan
+//              ^^^ keyword.operator.expression.logical.paykan
+//                           ^^ keyword.operator.assignment.compound.paykan
+//                                   ^^^^ keyword.control.conditional.paykan
+//                                          ^^ keyword.operator.comparison.paykan
+//                                               ^^ keyword.operator.expression.logical.paykan
+//                                                        ^^^ keyword.operator.assignment.compound.paykan
+//                                                                 ^^^^ keyword.control.conditional.paykan
+//                                                                          ^^^ keyword.operator.assignment.compound.paykan
+
+  v = if a < b then a << 2 else b >> 1;
+//    ^^ keyword.control.conditional.paykan
+//         ^ keyword.operator.comparison.paykan
+//             ^^^^ keyword.control.conditional.paykan
+//                    ^^ keyword.operator.bitwise.shift.paykan
+//                         ^^^^ keyword.control.conditional.paykan
+//                                ^^ keyword.operator.bitwise.shift.paykan
 
   while True { break; continue; }
 //^^^^^ keyword.control.loop.paykan
 //      ^^^^ constant.language.boolean.paykan
 //             ^^^^^ keyword.control.flow.paykan
 
-  match o { p: Point { println(p.toString()); } _ { } }
+  for i: int in 0..=n step 2 { }
+//^^^ keyword.control.loop.paykan
+//    ^ variable.other.paykan
+//       ^^^ support.type.primitive.paykan
+//           ^^ keyword.control.loop.paykan
+//               ^^^ keyword.operator.range.paykan
+//                    ^^^^ keyword.control.loop.paykan
+
+  parallel for _ in 0..xs.len() { lock counts as c: inout { c.n += 1; } }
+//^^^^^^^^ keyword.control.loop.paykan
+//         ^^^ keyword.control.loop.paykan
+//             ^ variable.language.wildcard.paykan
+//               ^^ keyword.control.loop.paykan
+//                   ^^ keyword.operator.range.paykan
+//                        ^^^ entity.name.function.member.paykan
+//                                ^^^^ keyword.control.lock.paykan
+//                                            ^^ keyword.other.as.paykan
+//                                                  ^^^^^ storage.modifier.paykan
+
+  match o { p: Point { io::println(p.toString()); } _ { } }
 //^^^^^ keyword.control.conditional.paykan
 //             ^^^^^ entity.name.type.paykan
-//                     ^^^^^^^ support.function.builtin.paykan
-//                               ^^^^^^^^ entity.name.function.member.paykan
-//                                              ^ variable.language.wildcard.paykan
+//                     ^^ entity.name.namespace.paykan
+//                         ^^^^^^^ entity.name.function.call.paykan
+//                                   ^^^^^^^^ entity.name.function.member.paykan
+//                                                  ^ variable.language.wildcard.paykan
 
-  l = Light::Red; m = geo::Light::Green; n = None;
+  match parse(text) { n: int { } ! e: BadNumber { raise e; } e: _ { } }
+//                               ^ keyword.operator.type.result.paykan
+//                                 ^ variable.other.paykan
+//                                    ^^^^^^^^^ entity.name.type.paykan
+//                                                ^^^^^ keyword.control.flow.paykan
+//                                                              ^ variable.language.wildcard.paykan
+
+  let n = try parse(text); let t = await fetch(); m = move s; let _ = f();
+//        ^^^ keyword.control.flow.paykan
+//            ^^^^^ entity.name.function.call.paykan
+//                                 ^^^^^ keyword.control.flow.paykan
+//                                                    ^^^^ keyword.operator.expression.move.paykan
+//                                                                ^ variable.language.wildcard.paykan
+
+  l = Light::Red; g = geo::Light::Green; z = None; q = Shape::Circle(1.0);
 //    ^^^^^ entity.name.type.enum.paykan
 //           ^^^ variable.other.enummember.paykan
 //                    ^^^ entity.name.namespace.paykan
 //                                ^^^^^ variable.other.enummember.paykan
 //                                           ^^^^ constant.language.null.paykan
+//                                                     ^^^^^ entity.name.type.paykan
+//                                                            ^^^^^^ entity.name.type.paykan
 
   b = Box<int>(5); v = first<Str>(xs); w = helper::add(1, 2);
 //    ^^^ entity.name.type.paykan
+//       ^ punctuation.definition.typeparameters.begin.paykan
+//        ^^^ support.type.primitive.paykan
+//           ^ punctuation.definition.typeparameters.end.paykan
 //                     ^^^^^ entity.name.function.call.paykan
 //                                         ^^^^^^ entity.name.namespace.paykan
 //                                                 ^^^ entity.name.function.call.paykan
 
-  n = int<Str>("42"); line = Stdin.readln(); k = mov s;
-//    ^^^ support.type.primitive.paykan
-//                           ^^^^^ support.variable.builtin.paykan
-//                                 ^^^^^^ entity.name.function.member.paykan
-//                                               ^^^ invalid.deprecated.mov.paykan
+  bb = Box<Box<u8>>(1) >> 2; k = Box<int>::make(1); u = xs.map<float>(f);
+//     ^^^ entity.name.type.paykan
+//         ^^^ entity.name.type.paykan
+//               ^ punctuation.definition.typeparameters.end.paykan
+//                ^ punctuation.definition.typeparameters.end.paykan
+//                     ^^ keyword.operator.bitwise.shift.paykan
+//                                         ^^^^ entity.name.function.call.paykan
+//                                                         ^^^ entity.name.function.member.paykan
+//                                                             ^^^^^ support.type.primitive.paykan
 
-  _x = __private; x1 = 5;
+  n = int<Str>("42"); s = Str<int>(3); p = pick<(int, Str)>(a);
+//    ^^^ support.type.primitive.paykan
+//        ^^^ support.class.builtin.paykan
+//                        ^^^ support.class.builtin.paykan
+//                            ^^^ support.type.primitive.paykan
+//                                         ^^^^ entity.name.function.call.paykan
+//                                             ^ punctuation.definition.typeparameters.begin.paykan
+
+  f: (int, view Str) -> f64 ! E = fn(x: int, s: view Str) => 1.0;
+//                   ^^ keyword.operator.arrow.paykan
+//                      ^^^ support.type.primitive.paykan
+//                          ^ keyword.operator.type.result.paykan
+//                                ^^ storage.type.function.paykan
+//                                                        ^^ keyword.operator.arrow.fat.paykan
+
+  cfg: atomic shared gen::Box<int> = e; cell: mutex Counter = e; w: weak = x;
+//     ^^^^^^ storage.modifier.paykan
+//            ^^^^^^ storage.modifier.paykan
+//                   ^^^ entity.name.namespace.paykan
+//                        ^^^ entity.name.type.paykan
+//                                            ^^^^^ storage.modifier.paykan
+//                                                                  ^^^^ storage.modifier.paykan
+
+  let mov = 1; let impl = 2; let is = 3; let errors = 4; let extn = 5; let step = 6;
+//    ^^^ variable.other.paykan
+//                 ^^^^ variable.other.paykan
+//                               ^^ variable.other.paykan
+//                                           ^^^^^^ variable.other.paykan
+//                                                           ^^^^ variable.other.paykan
+//                                                                         ^^^^ variable.other.paykan
+
+  _x = __private; x1 = 5; e = _Entry<int>(1);
 //^^ variable.other.paykan
 //     ^^^^^^^^^ variable.other.paykan
 //                ^^ variable.other.paykan
-
+//                            ^^^^^^ entity.name.type.paykan
+//                                   ^^^ support.type.primitive.paykan
+}

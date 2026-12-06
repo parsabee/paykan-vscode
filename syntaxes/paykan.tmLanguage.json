@@ -6,8 +6,12 @@
   "patterns": [
     { "include": "#comments" },
     { "include": "#import" },
+    { "include": "#errors-declaration" },
     { "include": "#enum-declaration" },
     { "include": "#class-declaration" },
+    { "include": "#struct-declaration" },
+    { "include": "#trait-declaration" },
+    { "include": "#impl-declaration" },
     { "include": "#function-declaration" },
     { "include": "#expression" }
   ],
@@ -30,7 +34,7 @@
       "beginCaptures": {
         "1": { "name": "keyword.control.import.paykan" }
       },
-      "end": "(;)|(?=^\\s*(?:import|class|enum|fn)\\b)",
+      "end": "(;)|(?=^\\s*(?:import|final|class|struct|enum|trait|impl|errors|native|async|shared|view|fn)\\b)",
       "endCaptures": {
         "1": { "name": "punctuation.terminator.statement.paykan" }
       },
@@ -45,12 +49,50 @@
       ]
     },
 
+    "errors-declaration": {
+      "comment": "`errors Name = A | B;`. `errors` is a word of the top level only: an ordinary name everywhere else.",
+      "name": "meta.errors.paykan",
+      "begin": "^\\s*(errors)\\s+([_a-zA-Z][_a-zA-Z0-9]*)\\s*(?==(?!=))",
+      "beginCaptures": {
+        "1": { "name": "storage.type.errors.paykan" },
+        "2": { "name": "entity.name.type.errors.paykan" }
+      },
+      "end": "(;)|(?=^\\s*(?:import|final|class|struct|enum|trait|impl|errors|native|async|shared|view|fn)\\b)",
+      "endCaptures": {
+        "1": { "name": "punctuation.terminator.statement.paykan" }
+      },
+      "patterns": [
+        { "include": "#comments" },
+        { "name": "keyword.operator.assignment.paykan", "match": "=" },
+        { "name": "keyword.operator.type.paykan", "match": "\\|" },
+        { "include": "#generic-type" },
+        { "include": "#namespace" },
+        { "include": "#types" },
+        { "include": "#punctuation" },
+        { "include": "#identifiers" }
+      ]
+    },
+
     "enum-declaration": {
+      "comment": "`enum Name<T> is Trait { A, B(x: int), }`: the header, then the variants.",
       "name": "meta.enum.paykan",
       "begin": "\\b(enum)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
       "beginCaptures": {
         "1": { "name": "storage.type.enum.paykan" },
         "2": { "name": "entity.name.type.enum.paykan" }
+      },
+      "end": "(?<=\\})|(?=;)",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#enum-body" },
+        { "include": "#declaration-header" }
+      ]
+    },
+
+    "enum-body": {
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.braces.begin.paykan" }
       },
       "end": "\\}",
       "endCaptures": {
@@ -58,26 +100,216 @@
       },
       "patterns": [
         { "include": "#comments" },
-        { "name": "punctuation.section.braces.begin.paykan", "match": "\\{" },
+        {
+          "comment": "A variant's fields: `name: Type` in parentheses.",
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": { "name": "punctuation.section.parens.begin.paykan" }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": { "name": "punctuation.section.parens.end.paykan" }
+          },
+          "patterns": [
+            { "include": "#comments" },
+            { "include": "#type-contents" }
+          ]
+        },
         { "name": "punctuation.separator.comma.paykan", "match": "," },
         { "name": "variable.other.enummember.paykan", "match": "\\b[_a-zA-Z][_a-zA-Z0-9]*\\b" }
       ]
     },
 
     "class-declaration": {
-      "match": "\\b(class)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
-      "captures": {
+      "comment": "`class Name<T> extn Base is A & B` up to its body or `;`.",
+      "name": "meta.class.paykan",
+      "begin": "\\b(class)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
+      "beginCaptures": {
         "1": { "name": "storage.type.class.paykan" },
         "2": { "name": "entity.name.type.class.paykan" }
-      }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "include": "#comments" },
+        {
+          "match": "\\b(extn)\\s+((?:[_a-zA-Z][_a-zA-Z0-9]*\\s*::\\s*)*)([_a-zA-Z][_a-zA-Z0-9]*)",
+          "captures": {
+            "1": { "name": "storage.modifier.extends.paykan" },
+            "2": { "patterns": [{ "include": "#namespace" }] },
+            "3": { "name": "entity.other.inherited-class.paykan" }
+          }
+        },
+        { "include": "#declaration-header" }
+      ]
+    },
+
+    "struct-declaration": {
+      "name": "meta.struct.paykan",
+      "begin": "\\b(struct)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.struct.paykan" },
+        "2": { "name": "entity.name.type.struct.paykan" }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#declaration-header" }
+      ]
+    },
+
+    "trait-declaration": {
+      "name": "meta.trait.paykan",
+      "begin": "\\b(trait)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.trait.paykan" },
+        "2": { "name": "entity.name.type.trait.paykan" }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#declaration-header" }
+      ]
+    },
+
+    "impl-declaration": {
+      "comment": "`impl Trait for Type<T is B>`, `impl !Sendable for T`, `impl Type<T>` up to the body or `;`. `impl` is a word where a declaration starts only, and `for` is a keyword here too.",
+      "name": "meta.impl.paykan",
+      "begin": "^\\s*(impl)\\s+(?=[!_a-zA-Z])",
+      "beginCaptures": {
+        "1": { "name": "storage.type.impl.paykan" }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "include": "#comments" },
+        { "name": "keyword.operator.negation.paykan", "match": "!" },
+        { "name": "keyword.other.for.paykan", "match": "\\bfor\\b" },
+        { "include": "#declaration-header" }
+      ]
+    },
+
+    "declaration-header": {
+      "comment": "What follows a type's name in its declaration: type parameters, `is A & B`, type names.",
+      "patterns": [
+        { "include": "#type-parameters" },
+        { "include": "#type-contents" }
+      ]
     },
 
     "function-declaration": {
-      "match": "\\b(fn)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
-      "captures": {
-        "1": { "name": "storage.type.function.paykan" },
-        "2": { "name": "entity.name.function.paykan" }
-      }
+      "patterns": [
+        {
+          "comment": "`fn name<T is A & B, U>`: the type parameters after the name.",
+          "begin": "\\b(fn)\\s+([_a-zA-Z][_a-zA-Z0-9]*)\\s*(<)",
+          "beginCaptures": {
+            "1": { "name": "storage.type.function.paykan" },
+            "2": { "name": "entity.name.function.paykan" },
+            "3": { "name": "punctuation.definition.typeparameters.begin.paykan" }
+          },
+          "end": "(>)|(?=[;{}=])",
+          "endCaptures": {
+            "1": { "name": "punctuation.definition.typeparameters.end.paykan" }
+          },
+          "patterns": [{ "include": "#type-contents" }]
+        },
+        {
+          "match": "\\b(fn)\\s+([_a-zA-Z][_a-zA-Z0-9]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.paykan" },
+            "2": { "name": "entity.name.function.paykan" }
+          }
+        }
+      ]
+    },
+
+    "type-parameters": {
+      "begin": "<",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.typeparameters.begin.paykan" }
+      },
+      "end": "(>)|(?=[;{}=])",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.typeparameters.end.paykan" }
+      },
+      "patterns": [{ "include": "#type-contents" }]
+    },
+
+    "generic-type": {
+      "comment": "A type applied to type arguments, `Box<int>`, `Str<int>(n)`, `int<float>(x)`: a type name directly followed by `<`.",
+      "begin": "\\b(_{0,2}[A-Z][_a-zA-Z0-9]*|int|unsigned|float|bool|char|void|i8|i16|i32|i64|u8|u16|u32|u64|f16|f32|f64)(<)(?![<=])",
+      "beginCaptures": {
+        "1": { "patterns": [{ "include": "#types" }] },
+        "2": { "name": "punctuation.definition.typeparameters.begin.paykan" }
+      },
+      "end": "(>)|(?=[;{}=])",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.typeparameters.end.paykan" }
+      },
+      "patterns": [{ "include": "#type-contents" }]
+    },
+
+    "generic-call": {
+      "comment": "A generic function's call, `first<int>(xs)`: its name, type arguments and `(`.",
+      "begin": "\\b([_a-zA-Z][_a-zA-Z0-9]*)(<)(?=[^\\s;{}=][^;{}=]*>\\s*\\()",
+      "beginCaptures": {
+        "1": { "name": "entity.name.function.call.paykan" },
+        "2": { "name": "punctuation.definition.typeparameters.begin.paykan" }
+      },
+      "end": "(>)|(?=[;{}=])",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.typeparameters.end.paykan" }
+      },
+      "patterns": [{ "include": "#type-contents" }]
+    },
+
+    "type-contents": {
+      "comment": "Inside type parameters and arguments, a type's header and a variant's fields.",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#generic-type" },
+        { "include": "#type-parameters" },
+        { "include": "#result-errors" },
+        { "name": "keyword.operator.arrow.paykan", "match": "->" },
+        { "name": "keyword.operator.type.paykan", "match": "[&|]" },
+        { "name": "storage.modifier.implements.paykan", "match": "\\bis\\b" },
+        { "name": "storage.modifier.paykan", "match": "\\b(?:view|inout|weak|shared|mutable|atomic|mutex)\\b" },
+        { "name": "variable.language.wildcard.paykan", "match": "\\b_\\b" },
+        { "name": "constant.numeric.integer.paykan", "match": "\\b[0-9]+\\b" },
+        { "include": "#namespace" },
+        { "include": "#types" },
+        { "name": "keyword.operator.optional.paykan", "match": "\\?" },
+        { "include": "#punctuation" },
+        { "include": "#identifiers" }
+      ]
+    },
+
+    "result-errors": {
+      "comment": "`T ! E`, `T ! A | B`, `! E`: a result's errors, after its `!`, up to the last member; also an error arm's `!`. `!` is no expression operator.",
+      "begin": "!(?!=)",
+      "beginCaptures": {
+        "0": { "name": "keyword.operator.type.result.paykan" }
+      },
+      "end": "(?<=[_a-zA-Z0-9>])(?![_a-zA-Z0-9])(?!\\s*(?:\\||::|<))",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#generic-type" },
+        { "name": "keyword.operator.type.paykan", "match": "\\|" },
+        { "include": "#namespace" },
+        { "include": "#types" },
+        { "include": "#identifiers" }
+      ]
+    },
+
+    "for-statement": {
+      "comment": "`parallel for i: int in 0..n step 2`: `in` and `step` are words of the loop's header only.",
+      "begin": "\\b(for)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.loop.paykan" }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "name": "keyword.control.loop.paykan", "match": "\\b(?:in|step)\\b" },
+        { "include": "#expression" }
+      ]
     },
 
     "expression": {
@@ -85,15 +317,19 @@
         { "include": "#comments" },
         { "include": "#strings" },
         { "include": "#characters" },
+        { "include": "#for-statement" },
         { "include": "#keywords" },
         { "include": "#constants" },
         { "include": "#numbers" },
+        { "include": "#generic-type" },
         { "include": "#enum-member" },
         { "include": "#namespace" },
         { "include": "#types" },
         { "include": "#builtin-functions" },
+        { "include": "#generic-call" },
         { "include": "#function-call" },
         { "include": "#member-access" },
+        { "include": "#result-errors" },
         { "include": "#operators" },
         { "include": "#punctuation" },
         { "include": "#identifiers" }
@@ -127,14 +363,21 @@
 
     "keywords": {
       "patterns": [
-        { "name": "keyword.control.conditional.paykan", "match": "\\b(?:if|then|else|match)\\b" },
-        { "name": "keyword.control.loop.paykan", "match": "\\bwhile\\b" },
-        { "name": "keyword.control.flow.paykan", "match": "\\b(?:break|continue|return)\\b" },
-        { "name": "keyword.control.import.paykan", "match": "\\b(?:import|as)\\b" },
+        { "name": "keyword.control.conditional.paykan", "match": "\\b(?:if|then|elif|else|match)\\b" },
+        { "name": "keyword.control.loop.paykan", "match": "\\b(?:while|for|parallel)\\b" },
+        { "name": "keyword.control.flow.paykan", "match": "\\b(?:break|continue|return|raise|try|await)\\b" },
+        { "name": "keyword.control.lock.paykan", "match": "\\block\\b" },
+        { "name": "keyword.control.import.paykan", "match": "\\bimport\\b" },
+        { "name": "keyword.other.as.paykan", "match": "\\bas\\b" },
+        { "name": "keyword.operator.expression.logical.paykan", "match": "\\b(?:and|or|not)\\b" },
+        { "name": "keyword.operator.expression.move.paykan", "match": "\\bmove\\b" },
         { "name": "storage.type.class.paykan", "match": "\\bclass\\b" },
+        { "name": "storage.type.struct.paykan", "match": "\\bstruct\\b" },
         { "name": "storage.type.enum.paykan", "match": "\\benum\\b" },
+        { "name": "storage.type.trait.paykan", "match": "\\btrait\\b" },
         { "name": "storage.type.function.paykan", "match": "\\bfn\\b" },
-        { "name": "invalid.deprecated.mov.paykan", "match": "\\bmov\\b" }
+        { "name": "storage.type.let.paykan", "match": "\\blet\\b" },
+        { "name": "storage.modifier.paykan", "match": "\\b(?:native|static|final|async|view|inout|weak|shared|mutable|atomic|mutex)\\b" }
       ]
     },
 
@@ -143,21 +386,37 @@
         { "name": "constant.language.boolean.paykan", "match": "\\b(?:True|False)\\b" },
         { "name": "constant.language.null.paykan", "match": "\\bNone\\b" },
         { "name": "variable.language.self.paykan", "match": "\\bself\\b" },
-        { "name": "variable.language.wildcard.paykan", "match": "\\b_\\b" },
-        { "name": "support.variable.builtin.paykan", "match": "\\bStdin\\b" }
+        { "name": "variable.language.wildcard.paykan", "match": "\\b_\\b" }
       ]
     },
 
     "numbers": {
       "patterns": [
-        { "name": "constant.numeric.integer.tuple-index.paykan", "match": "(?<=\\.)[0-9]+" },
-        { "name": "constant.numeric.float.paykan", "match": "\\b[0-9]+(?:\\.[0-9]*(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)" },
+        { "name": "constant.numeric.integer.tuple-index.paykan", "match": "(?<=[^.]\\.)[0-9]+" },
+        { "name": "constant.numeric.integer.hexadecimal.paykan", "match": "\\b0x[0-9a-fA-F](?:_?[0-9a-fA-F])*\\b" },
+        { "name": "constant.numeric.integer.binary.paykan", "match": "\\b0b[01](?:_?[01])*\\b" },
+        {
+          "comment": "An upper-case prefix, octal, a bad digit or a misplaced `_`: each is a lexical error.",
+          "name": "invalid.illegal.numeric.paykan",
+          "match": "\\b0[xXbBoO][_a-zA-Z0-9]*"
+        },
+        {
+          "comment": "`_` separates digits only in hexadecimal and binary literals: `1_000`, `1.5_`.",
+          "name": "invalid.illegal.numeric.separator.paykan",
+          "match": "\\b[0-9]+(?:\\.(?!\\.)[0-9]*)?(?:[eE][+-]?[0-9]+)?_(?![a-zA-Z])[0-9_]*"
+        },
+        {
+          "comment": "There are no literal suffixes: `255u8`, `2.5f32`.",
+          "name": "invalid.illegal.numeric.suffix.paykan",
+          "match": "\\b[0-9]+(?:\\.(?!\\.)[0-9]*)?(?:[eE][+-]?[0-9]+)?(?:[iu](?:8|16|32|64)|f(?:16|32|64)|int|float|unsigned)\\b"
+        },
+        { "name": "constant.numeric.float.paykan", "match": "\\b[0-9]+(?:\\.(?!\\.)[0-9]*(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)" },
         { "name": "constant.numeric.integer.paykan", "match": "\\b[0-9]+\\b" }
       ]
     },
 
     "enum-member": {
-      "match": "\\b([A-Z][_a-zA-Z0-9]*)\\s*(::)\\s*([_a-zA-Z][_a-zA-Z0-9]*)\\b(?!\\s*(?:::|\\())",
+      "match": "\\b(_{0,2}[A-Z][_a-zA-Z0-9]*)\\s*(::)\\s*([_a-zA-Z][_a-zA-Z0-9]*)\\b(?!\\s*(?:::|\\(|<))",
       "captures": {
         "1": { "name": "entity.name.type.enum.paykan" },
         "2": { "name": "punctuation.separator.namespace.paykan" },
@@ -166,30 +425,44 @@
     },
 
     "namespace": {
-      "match": "\\b([_a-zA-Z][_a-zA-Z0-9]*)\\s*(::)",
-      "captures": {
-        "1": { "name": "entity.name.namespace.paykan" },
-        "2": { "name": "punctuation.separator.namespace.paykan" }
-      }
+      "patterns": [
+        {
+          "comment": "A type before `::`: `Box::make(1)`, `Shape::Circle(r)`.",
+          "match": "\\b(_{0,2}[A-Z][_a-zA-Z0-9]*)\\s*(::)",
+          "captures": {
+            "1": { "patterns": [{ "include": "#types" }] },
+            "2": { "name": "punctuation.separator.namespace.paykan" }
+          }
+        },
+        {
+          "match": "\\b([_a-zA-Z][_a-zA-Z0-9]*)\\s*(::)",
+          "captures": {
+            "1": { "name": "entity.name.namespace.paykan" },
+            "2": { "name": "punctuation.separator.namespace.paykan" }
+          }
+        }
+      ]
     },
 
     "types": {
       "patterns": [
-        { "name": "support.type.primitive.paykan", "match": "\\b(?:int|float|bool|char|void)\\b" },
-        { "name": "support.class.builtin.paykan", "match": "\\b(?:Obj|Str|File|Error|Int|Float|Bool|Char|Tuple)\\b" },
-        { "name": "entity.name.type.paykan", "match": "\\b[A-Z][_a-zA-Z0-9]*\\b" }
+        { "name": "support.type.primitive.paykan", "match": "\\b(?:int|unsigned|float|bool|char|void|i8|i16|i32|i64|u8|u16|u32|u64|f16|f32|f64)\\b" },
+        { "name": "support.class.builtin.paykan", "match": "\\b(?:Obj|Str)\\b" },
+        { "name": "support.type.trait.builtin.paykan", "match": "\\b(?:Showable|Hashable|ValueType|Copyable|Cloneable|Sendable|Deinitializable|Raisable)\\b" },
+        { "name": "variable.language.self-type.paykan", "match": "\\bSelf\\b" },
+        { "name": "entity.name.type.paykan", "match": "\\b_{0,2}[A-Z][_a-zA-Z0-9]*\\b" }
       ]
     },
 
     "builtin-functions": {
-      "match": "\\b(print|println|printerr|printerrln|open|__super__)\\s*(?=\\()",
+      "match": "\\b(__super__)\\s*(?=\\()",
       "captures": {
         "1": { "name": "support.function.builtin.paykan" }
       }
     },
 
     "function-call": {
-      "match": "\\b([_a-zA-Z][_a-zA-Z0-9]*)\\s*(?=(?:<[^;{}()]*>)?\\s*\\()",
+      "match": "\\b([_a-zA-Z][_a-zA-Z0-9]*)\\s*(?=\\()",
       "captures": {
         "1": { "name": "entity.name.function.call.paykan" }
       }
@@ -198,14 +471,28 @@
     "member-access": {
       "patterns": [
         {
-          "match": "(\\.)\\s*([_a-zA-Z][_a-zA-Z0-9]*)\\s*(?=\\()",
+          "comment": "A generic method's call, `b.map<float>(f)`.",
+          "begin": "(?<!\\.)(\\.)\\s*([_a-zA-Z][_a-zA-Z0-9]*)(<)(?=[^\\s;{}=][^;{}=]*>\\s*\\()",
+          "beginCaptures": {
+            "1": { "name": "punctuation.accessor.paykan" },
+            "2": { "name": "entity.name.function.member.paykan" },
+            "3": { "name": "punctuation.definition.typeparameters.begin.paykan" }
+          },
+          "end": "(>)|(?=[;{}=])",
+          "endCaptures": {
+            "1": { "name": "punctuation.definition.typeparameters.end.paykan" }
+          },
+          "patterns": [{ "include": "#type-contents" }]
+        },
+        {
+          "match": "(?<!\\.)(\\.)\\s*([_a-zA-Z][_a-zA-Z0-9]*)\\s*(?=\\()",
           "captures": {
             "1": { "name": "punctuation.accessor.paykan" },
             "2": { "name": "entity.name.function.member.paykan" }
           }
         },
         {
-          "match": "(\\.)\\s*([_a-zA-Z][_a-zA-Z0-9]*)",
+          "match": "(?<!\\.)(\\.)\\s*([_a-zA-Z][_a-zA-Z0-9]*)",
           "captures": {
             "1": { "name": "punctuation.accessor.paykan" },
             "2": { "name": "variable.other.property.paykan" }
@@ -217,11 +504,16 @@
     "operators": {
       "patterns": [
         { "name": "keyword.operator.arrow.paykan", "match": "->" },
+        { "name": "keyword.operator.arrow.fat.paykan", "match": "=>" },
         { "name": "punctuation.separator.namespace.paykan", "match": "::" },
-        { "name": "keyword.operator.comparison.paykan", "match": "==|!=|<=|>=|<|>" },
-        { "name": "keyword.operator.logical.paykan", "match": "&&|\\|\\||!" },
+        { "name": "keyword.operator.range.paykan", "match": "\\.\\.=?" },
+        { "name": "keyword.operator.assignment.compound.paykan", "match": "<<=|>>=|[-+*/%&|^]=" },
+        { "name": "keyword.operator.comparison.paykan", "match": "==|!=|<=|>=" },
+        { "name": "keyword.operator.bitwise.shift.paykan", "match": "<<|>>" },
+        { "name": "keyword.operator.comparison.paykan", "match": "<|>" },
         { "name": "keyword.operator.assignment.paykan", "match": "=" },
         { "name": "keyword.operator.arithmetic.paykan", "match": "[-+*/%]" },
+        { "name": "keyword.operator.bitwise.paykan", "match": "[&|^~]" },
         { "name": "keyword.operator.optional.paykan", "match": "\\?" }
       ]
     },
