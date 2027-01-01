@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.0.4] - 2027-01-01
+
+### Added
+
+- The keywords `edit` and `future`, and the built-in trait `Equatable`.
+- Arrays in brackets: the `;` before an array's length, in a type (`[int; 3]`, `[T; _]`,
+  `Box<[int; 3]>`) or a repeated literal (`[0; 4]`), is scoped
+  `punctuation.separator.array-length`, not a statement's end.
+- Tests for `weak view`, `shared view`, `atomic fn`, `view` and `edit` match arms, slices
+  (`[Str]`) and indexing.
+
+### Changed
+
+- `inout` is now `edit`, following PaykanLang's rename.
+
+### Removed
+
+- `mutable` and `inout` as keywords: they are ordinary names now.
+- `errors Name = A | B;` declarations, which the language no longer has.
+
 ## [0.0.3] - 2026-12-06
 
 ### Added
