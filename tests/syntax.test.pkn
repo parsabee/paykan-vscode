@@ -42,16 +42,6 @@ enum Shape<T> is Showable { Circle(r: float), Pair(a: T, b: int ! E), Dot, }
 //                                                                ^ entity.name.type.paykan
 //                                                                    ^^^ variable.other.enummember.paykan
 
-errors ParseErrors = BadNumber | io::Missing;
-// <------ storage.type.errors.paykan
-//     ^^^^^^^^^^^ entity.name.type.errors.paykan
-//                 ^ keyword.operator.assignment.paykan
-//                   ^^^^^^^^^ entity.name.type.paykan
-//                             ^ keyword.operator.type.paykan
-//                               ^^ entity.name.namespace.paykan
-//                                   ^^^^^^^ entity.name.type.paykan
-//                                          ^ punctuation.terminator.statement.paykan
-
 final class Point3<T is Showable & Into<int>> extn shapes::Point is Named {
 // <----- storage.modifier.paykan
 //    ^^^^^ storage.type.class.paykan
@@ -77,10 +67,15 @@ final class Point3<T is Showable & Into<int>> extn shapes::Point is Named {
 //   ^^^^^ support.type.primitive.paykan
 //        ^ keyword.operator.optional.paykan
 
-  parent: weak mutable Node?;
+  parent: weak view Node?;
 //        ^^^^ storage.modifier.paykan
-//             ^^^^^^^ storage.modifier.paykan
-//                     ^^^^ entity.name.type.paykan
+//             ^^^^ storage.modifier.paykan
+//                  ^^^^ entity.name.type.paykan
+
+  atomic fn bump() { self.hits += 1; }
+//^^^^^^ storage.modifier.paykan
+//       ^^ storage.type.function.paykan
+//          ^^^^ entity.name.function.paykan
 
   fn __init__(z: float) { __super__(0, 0); self.z = z; }
 //^^ storage.type.function.paykan
@@ -89,15 +84,19 @@ final class Point3<T is Showable & Into<int>> extn shapes::Point is Named {
 //                                         ^^^^ variable.language.self.paykan
 //                                              ^ variable.other.property.paykan
 
-  fn get() -> (int, Str[]) { return (1, ["a"]); }
+  fn get() -> (int, [Str; 2]) { return (1, ["a", "b"]); }
 //   ^^^ entity.name.function.paykan
 //         ^^ keyword.operator.arrow.paykan
 //             ^^^ support.type.primitive.paykan
-//                  ^^^ support.class.builtin.paykan
-//                           ^^^^^^ keyword.control.flow.paykan
-//                                   ^ constant.numeric.integer.paykan
+//                  ^ punctuation.section.brackets.begin.paykan
+//                   ^^^ support.class.builtin.paykan
+//                      ^ punctuation.separator.array-length.paykan
+//                        ^ constant.numeric.integer.paykan
+//                         ^ punctuation.section.brackets.end.paykan
+//                              ^^^^^^ keyword.control.flow.paykan
+//                                      ^ constant.numeric.integer.paykan
 
-  async shared view fn first<U is Cloneable>(xs: view U[]) -> U ! Empty | Gone => xs[0];
+  async shared view fn first<U is Cloneable>(xs: view [U]) -> U ! Empty | Gone => xs[0];
 //^^^^^ storage.modifier.paykan
 //      ^^^^^^ storage.modifier.paykan
 //             ^^^^ storage.modifier.paykan
@@ -108,11 +107,14 @@ final class Point3<T is Showable & Into<int>> extn shapes::Point is Named {
 //                                ^^^^^^^^^ support.type.trait.builtin.paykan
 //                                         ^ punctuation.definition.typeparameters.end.paykan
 //                                               ^^^^ storage.modifier.paykan
+//                                                    ^ punctuation.section.brackets.begin.paykan
+//                                                            ^ entity.name.type.paykan
 //                                                              ^ keyword.operator.type.result.paykan
 //                                                                ^^^^^ entity.name.type.paykan
 //                                                                      ^ keyword.operator.type.paykan
 //                                                                        ^^^^ entity.name.type.paykan
 //                                                                             ^^ keyword.operator.arrow.fat.paykan
+//                                                                                   ^ constant.numeric.integer.paykan
 }
 
 class Leaf extn Point3;
@@ -154,13 +156,13 @@ impl Same for Pair<T> {
 //            ^^^^ entity.name.type.paykan
 //                ^ punctuation.definition.typeparameters.begin.paykan
 //                    ^ punctuation.section.braces.begin.paykan
-  static async fn make<V>(n: inout unsigned) -> Pair<V> { let k = n; }
+  static async fn make<V>(n: edit unsigned) -> Pair<V> { let k = n; }
 //^^^^^^ storage.modifier.paykan
 //       ^^^^^ storage.modifier.paykan
 //                ^^^^ entity.name.function.paykan
-//                           ^^^^^ storage.modifier.paykan
-//                                 ^^^^^^^^ support.type.primitive.paykan
-//                                                        ^^^ storage.type.let.paykan
+//                           ^^^^ storage.modifier.paykan
+//                                ^^^^^^^^ support.type.primitive.paykan
+//                                                       ^^^ storage.type.let.paykan
 }
 
 impl !Sendable for Handle;
@@ -169,6 +171,12 @@ impl !Sendable for Handle;
 //    ^^^^^^^^ support.type.trait.builtin.paykan
 //             ^^^ keyword.other.for.paykan
 //                 ^^^^^^ entity.name.type.paykan
+
+impl Equatable for Pair<T>;
+// <---- storage.type.impl.paykan
+//   ^^^^^^^^^ support.type.trait.builtin.paykan
+//             ^^^ keyword.other.for.paykan
+//                 ^^^^ entity.name.type.paykan
 
 impl Cloneable for Box<T is Cloneable>;
 // <---- storage.type.impl.paykan
@@ -182,9 +190,10 @@ native fn __panic(message: view Str) = "Paykan_panic_message";
 //        ^^^^^^^ entity.name.function.paykan
 //                                     ^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.paykan
 
-fn main(args: view Str[]) -> int ! err::Status {
+fn main(args: view [Str]) -> int ! err::Status {
 // ^^^^ entity.name.function.paykan
 //      ^^^^ variable.other.paykan
+//                  ^^^ support.class.builtin.paykan
 //                               ^ keyword.operator.type.result.paykan
 //                                 ^^^ entity.name.namespace.paykan
 //                                      ^^^^^^ entity.name.type.paykan
@@ -263,7 +272,7 @@ fn main(args: view Str[]) -> int ! err::Status {
 //               ^^^ keyword.operator.range.paykan
 //                    ^^^^ keyword.control.loop.paykan
 
-  parallel for _ in 0..xs.len() { lock counts as c: inout { c.n += 1; } }
+  parallel for _ in 0..xs.len() { lock counts as c: edit { c.n += 1; } }
 //^^^^^^^^ keyword.control.loop.paykan
 //         ^^^ keyword.control.loop.paykan
 //             ^ variable.language.wildcard.paykan
@@ -272,7 +281,15 @@ fn main(args: view Str[]) -> int ! err::Status {
 //                        ^^^ entity.name.function.member.paykan
 //                                ^^^^ keyword.control.lock.paykan
 //                                            ^^ keyword.other.as.paykan
-//                                                  ^^^^^ storage.modifier.paykan
+//                                                  ^^^^ storage.modifier.paykan
+
+  match o { p: view Point { } n: edit Node { } _ { } }
+//^^^^^ keyword.control.conditional.paykan
+//             ^^^^ storage.modifier.paykan
+//                  ^^^^^ entity.name.type.paykan
+//                               ^^^^ storage.modifier.paykan
+//                                    ^^^^ entity.name.type.paykan
+//                                             ^ variable.language.wildcard.paykan
 
   match o { p: Point { io::println(p.toString()); } _ { } }
 //^^^^^ keyword.control.conditional.paykan
@@ -339,13 +356,39 @@ fn main(args: view Str[]) -> int ! err::Status {
 //                                ^^ storage.type.function.paykan
 //                                                        ^^ keyword.operator.arrow.fat.paykan
 
-  cfg: atomic shared gen::Box<int> = e; cell: mutex Counter = e; w: weak = x;
+  cfg: shared view gen::Box<int> = e; cell: mutex Counter = e; w: weak view = x;
 //     ^^^^^^ storage.modifier.paykan
-//            ^^^^^^ storage.modifier.paykan
-//                   ^^^ entity.name.namespace.paykan
-//                        ^^^ entity.name.type.paykan
-//                                            ^^^^^ storage.modifier.paykan
-//                                                                  ^^^^ storage.modifier.paykan
+//            ^^^^ storage.modifier.paykan
+//                 ^^^ entity.name.namespace.paykan
+//                      ^^^ entity.name.type.paykan
+//                                          ^^^^^ storage.modifier.paykan
+//                                                                ^^^^ storage.modifier.paykan
+//                                                                     ^^^^ storage.modifier.paykan
+
+  let t: future int = fib(20); await t; a: [int; 3] = [0; 3]; g: [[f64; 2]; _] = e;
+//       ^^^^^^ storage.modifier.paykan
+//              ^^^ support.type.primitive.paykan
+//                             ^^^^^ keyword.control.flow.paykan
+//                                         ^ punctuation.section.brackets.begin.paykan
+//                                             ^ punctuation.separator.array-length.paykan
+//                                               ^ constant.numeric.integer.paykan
+//                                                      ^ punctuation.separator.array-length.paykan
+//                                                          ^ punctuation.terminator.statement.paykan
+//                                                                 ^^^ support.type.primitive.paykan
+//                                                                    ^ punctuation.separator.array-length.paykan
+//                                                                        ^ punctuation.separator.array-length.paykan
+//                                                                          ^ variable.language.wildcard.paykan
+//                                                                                ^ punctuation.terminator.statement.paykan
+
+  b3 = Box<[int; 3]>(a); h = xs[k]; i2 = ys[0][1];
+//     ^^^ entity.name.type.paykan
+//        ^ punctuation.definition.typeparameters.begin.paykan
+//         ^ punctuation.section.brackets.begin.paykan
+//             ^ punctuation.separator.array-length.paykan
+//                 ^ punctuation.definition.typeparameters.end.paykan
+//                              ^ variable.other.paykan
+//                                          ^ constant.numeric.integer.paykan
+//                                              ^ punctuation.section.brackets.end.paykan
 
   let mov = 1; let impl = 2; let is = 3; let errors = 4; let extn = 5; let step = 6;
 //    ^^^ variable.other.paykan
@@ -354,6 +397,10 @@ fn main(args: view Str[]) -> int ! err::Status {
 //                                           ^^^^^^ variable.other.paykan
 //                                                           ^^^^ variable.other.paykan
 //                                                                         ^^^^ variable.other.paykan
+
+  let inout = 1; let mutable = 2;
+//    ^^^^^ variable.other.paykan
+//                   ^^^^^^^ variable.other.paykan
 
   _x = __private; x1 = 5; e = _Entry<int>(1);
 //^^ variable.other.paykan

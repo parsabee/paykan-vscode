@@ -2,7 +2,7 @@
   "name": "paykan",
   "displayName": "PaykanLang",
   "description": "Syntax highlighting for the PaykanLang programming language (.pkn)",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "parsabee",
   "license": "MIT",
   "repository": {
